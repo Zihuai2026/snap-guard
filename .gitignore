@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+snaps/
+snaps2/
+snaps3/
+*.csv
+.idea/
+.vscode/
