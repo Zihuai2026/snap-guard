@@ -309,15 +309,28 @@ class App:
             b.place(x=bx, y=17, width=bw, height=32)
 
         # 拖动
+        self._dragging = False
         for wgt in (self.root, self.l1, self.l2):
             wgt.bind("<Button-1>", self._drag_start)
             wgt.bind("<B1-Motion>", self._drag_move)
+            wgt.bind("<ButtonRelease-1>", self._drag_end)
+        self.root.after(2000, self._keep_top)
 
     def _drag_start(self, e):
+        self._dragging = True
         self._dx, self._dy = e.x_root - self.root.winfo_x(), e.y_root - self.root.winfo_y()
 
     def _drag_move(self, e):
         self.root.geometry("+%d+%d" % (e.x_root - self._dx, e.y_root - self._dy))
+
+    def _drag_end(self, e):
+        self._dragging = False
+
+    def _keep_top(self):
+        """定时把自己重新置顶，防止被任务栏之类的顶层窗口盖住。"""
+        if not self._dragging and PANEL_HWND[0]:
+            user32.SetWindowPos(PANEL_HWND[0], -1, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010)
+        self.root.after(2000, self._keep_top)
 
     def _poll(self):
         while not self.msgq.empty():
